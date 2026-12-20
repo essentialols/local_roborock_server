@@ -32,12 +32,12 @@ It sends its 1.0 beacon to UDP 58866 (payload 64 bytes, encrypted) from 192.168.
 `onboard_once` (`start_onboarding_gui.py:431`) sends the Wi-Fi and server packet as UDP to `CFGWIFI_HOST:CFGWIFI_PORT` (the vacuum's own hotspot address). That only answers while the vacuum is in AP mode:
 
 - `192.168.8.1` is not routed (default via 192.168.4.1 on en0), 100% packet loss.
-- UDP HELLO to 192.168.4.27:55559, 192.168.4.27:58867, 192.168.8.1:55559 and 192.168.8.1:58867 is silent. `evidence/2026-12-19/onboarding-send-attempt.txt`.
+- UDP HELLO to 192.168.4.27:55559, 192.168.4.27:58867, 192.168.8.1:55559 and 192.168.8.1:58867 is silent. `evidence/2026-12-19/onboarding-send-attempt.txt`. Superseded for 58867 on 2026-12-20: the LAN control channel answers with the localkey, see [11](11-lan-control-channel-2026-12-20.md).
 
 Second, separate finding: after the handshake, RPC and GENERAL requests (`get_status`, `get_network_info`) time out with no response frame at all (`v1_netinfo.log`, `rpc_netinfo.log`, `sniff_frames.py`). The channel is up and the device pings, but it answers no command. That is the state of a vacuum that has not been onboarded to a server: it will talk to a local client but has nothing to report until it knows where to report.
 
 ## Next blocker, exactly
 
-Put the vacuum into hotspot/AP mode (Wi-Fi reset: hold the dock button until it beeps, then join its AP from the Mac or let the server reach 192.168.8.1), then run the onboarding once with the stack server URL from `config.toml`. Until that happens the device stays pointed at the vendor cloud and `last_known` stays `known: false`.
+Put the vacuum into hotspot/AP mode (no longer needed for the LAN route, see [11](11-lan-control-channel-2026-12-20.md)) (Wi-Fi reset: hold the dock button until it beeps, then join its AP from the Mac or let the server reach 192.168.8.1), then run the onboarding once with the stack server URL from `config.toml`. Until that happens the device stays pointed at the vendor cloud and `last_known` stays `known: false`.
 
 Evidence directory: `~/roborock-local/evidence/2026-12-19/` (beacon payload, handshake logs, onboarding attempt, pcap).
