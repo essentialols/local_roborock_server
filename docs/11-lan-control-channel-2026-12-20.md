@@ -52,3 +52,16 @@ The stack own docs say the endpoint carries `host:port` when the stack is not on
 The script reads the localkey out of `~/.project-state/roborock/lrs/data/runtime/runtime_credentials.json`, connects to 192.168.4.27:58867 and prints `CONNECT_OK protocol 1.0`. For the RPC probes use `recheck_shapes.py`, `netinfo_shapes.py` or `fds_shapes.py` in the same directory, the same way. For the DNS behaviour run `fds_dns_run.py` on the Mac and watch port 53 on h1 with tcpdump.
 
 Evidence directory: `~/roborock-local/evidence/2026-12-20/` (handshake log, RPC shape logs, DNS pcaps, dnsmasq before/after).
+
+## Device reaches the stack over HTTPS (2026-12-20 13:53)
+
+With `confapi-rr.alenaingmar.dedyn.io` resolving to 192.168.4.21, `fds_set_host.py api-rr.alenaingmar.dedyn.io:555` over 58867 was answered ok and the vacuum immediately started using it:
+
+- TLS to `https://192.168.4.21:555` succeeds with `Host: confapi-rr.alenaingmar.dedyn.io:555`.
+- It requests `GET /device/cos_endpoint.bin` every 60 s from 192.168.4.27 (21:53:21Z, 21:54:21Z, 21:55:21Z, 21:56:21Z ...).
+- The stack has no such route: it hits `catchall` and replies 200 `{"ok":true,"route":"/device/cos_endpoint.bin"}`.
+
+The device stops there: no MQTT connection from 192.168.4.27 after 03:08Z (last log line was `TLSV1_ALERT_UNKNOWN_CA` before the routing fix), `get_device_last_known` returns `known:false`, and shadow_diff has no new entry. Next missing piece is a real `/device/cos_endpoint.bin` handler so the device gets past the endpoint discovery step.
+
+No tcpdump was possible on en0 (no BPF permission); proof is the stack access log plus `remote=192.168.4.27:43248..43251` in `decompiled_http.jsonl`. Evidence: `~/roborock-local/evidence/2026-12-20/fds_20261220_result.md` and the `fds_20261220_*` files beside it.
+
