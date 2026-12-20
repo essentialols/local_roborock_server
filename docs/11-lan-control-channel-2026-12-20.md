@@ -65,3 +65,7 @@ The device stops there: no MQTT connection from 192.168.4.27 after 03:08Z (last 
 
 No tcpdump was possible on en0 (no BPF permission); proof is the stack access log plus `remote=192.168.4.27:43248..43251` in `decompiled_http.jsonl`. Evidence: `~/roborock-local/evidence/2026-12-20/fds_20261220_result.md` and the `fds_20261220_*` files beside it.
 
+
+## cos_endpoint handler (2026-12-20 15:44)
+
+The device repeats `GET /device/cos_endpoint.bin` every 60 s with an empty body. No vendor capture of that endpoint exists on this Mac (flows.mitm, the pcaps and web_api_inventory.json have no match), so the answer follows the app's own areaServerMap in `routes/plugin/voice_pkg.py:32`: `cosHost` is the regional app host (`us-app.roborock.com`). Handler `routes/bootstrap/cos_endpoint.py` now answers 200 with `{"cosHost": "us-app.roborock.com", "cosPath": "", "newEndpoint": 1}`; the stack went through `launchctl kickstart local.roborock.server` at 15:41 and the device polls route `cos_endpoint` since 23:43:39Z. It still opens no MQTT connection and stays unknown on the stack.
