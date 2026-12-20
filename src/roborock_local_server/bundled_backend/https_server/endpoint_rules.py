@@ -79,6 +79,8 @@ from .routes.api.v5.product import build as _build_get_products_v5
 from .routes.api.v5.product import match as _match_get_products_v5
 from .routes.bootstrap.catchall import build as _build_catchall
 from .routes.bootstrap.catchall import match as _match_catchall
+from .routes.bootstrap.cos_endpoint import build as _build_cos_endpoint
+from .routes.bootstrap.cos_endpoint import match as _match_cos_endpoint
 from .routes.bootstrap.device_info import build as _build_device_info
 from .routes.bootstrap.device_info import match as _match_device_info
 from .routes.fw.check import build as _build_fw_check
@@ -644,6 +646,7 @@ def default_endpoint_rules() -> Sequence[EndpointRule]:
         EndpointRule("fw_check", _match_fw_check, _build_fw_check),
         EndpointRule("fw_createca", _match_fw_createca, _build_fw_createca),
         EndpointRule("device_info", _match_device_info, _build_device_info),
+        EndpointRule("cos_endpoint", _match_cos_endpoint, _build_cos_endpoint),
         EndpointRule("catchall", _match_catchall, _build_catchall),
     )
 
