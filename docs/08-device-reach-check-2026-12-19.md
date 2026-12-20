@@ -8,15 +8,15 @@ Goal: with eero DHCP DNS now pointing at the h1 resolver (192.168.4.55), does th
 ### Blocker 1: the resolver answers an address nothing holds
 
 ```text
-$ dig +short api-rr.ingmarsturm.com @192.168.4.55
-192.168.4.40
+$ dig +short api-rr.alenaingmar.dedyn.io @192.168.4.55
+192.168.4.21
 $ ipconfig getifaddr en0
 192.168.4.21
-$ curl -o /dev/null -w '%{http_code}' -k https://192.168.4.40:555/ui   -> 000
+$ curl -o /dev/null -w '%{http_code}' -k https://192.168.4.21:555/ui   -> 000
 $ curl -o /dev/null -w '%{http_code}' -k https://192.168.4.21:555/ui    -> 200
 ```
 
-- dnsmasq line 64: `address=/api-rr.ingmarsturm.com/192.168.4.40`.
+- dnsmasq line 64: `address=/api-rr.alenaingmar.dedyn.io/192.168.4.21`.
 - No interface on this Mac carries .40 (`ifconfig` has only .21), and ARP for .40 is
   incomplete on both the Mac and h1.
 - The Mac only reaches the stack because `/etc/hosts` line 35 also says .40 ... and the
@@ -56,7 +56,7 @@ boot (or still holds the old cloud answer) and only beacons on the LAN.
 
 1. A live target at the DNS answer. Point the dnsmasq line (and hosts line 35) at
    192.168.4.21, or give the Mac .40 as an alias. Then re-check with
-   `curl -k https://api-rr.ingmarsturm.com/ui` from h1: it must return 200, not 000.
+   `curl -k https://api-rr.alenaingmar.dedyn.io/ui` from h1: it must return 200, not 000.
 2. Power-cycle the vacuum (dock, hold power ~20 s) so it drops the cached region answer
    and asks the resolver again. Watch `sudo tcpdump -n -i any host 192.168.4.27 and port 53`
    on h1 for its first query, then `port 555 or port 8881` for the SYN.
